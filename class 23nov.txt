@@ -33,4 +33,32 @@ Think of what models to use for classification - Alice
 Think of what models to use for regression - Fabio
 
 
- 
+ CLEANING (Sonia):
+1. Deletes rows with a NULL in any column except SUBMITTED_BY_ID and LAST_DONE_BY_ID (8,136 rows).
+   This removes almost all Change and Problem tickets (no SLA) and the tickets still open.
+2. Computes TARGET_2: resolution_hours = END_DATE_UT - SUBMIT_DATE_UT (in hours).
+3. Deletes data errors:
+  - END_DATE_UT before SUBMIT_DATE_UT (66 rows)
+  - resolution < 1 min, or < 30 s if SLA_DELAY = 1 h (474 rows)
+  - resolution > 1 year (35 rows)
+4. Missing SUBMITTED_BY_ID / LAST_DONE_BY_ID -> replaced by -1, plus a column *_missing (1 = ID was missing).
+5. Computes TARGET_1: viol = 1 if END_DATE_UT > MAX_RESOLUTION_DATE_UT (closed after the deadline).
+   Violation rate: 24.4%.
+Change from what we decided:
+- TARGET_1 is NOT computed as resolution_hours > SLA_DELAY, because SLA_DELAY is often in
+  business hours (e.g. SLA_DELAY = 40 -> deadline 163 real hours later), while resolution_hours
+  is in real hours. The old rule would mark as violated 7,807 tickets closed on time.
+  It is kept in the column viol_naive only for comparison (section 6 of the notebook).
+- Upper limit for resolution time: now 1 year (removes 35 rows). 
+
+For the report:
+- Why the 1-year limit: Many slow tickets are real, not errors: a lower limit would delete them (30 days -> 4,262 rows, 90 days -> 1,178,
+  180 days -> 335, 1 year -> 35). With 1 year we only delete extreme cases.
+- Why -1 and not a random ID: a random ID would assign tickets to people who didn't open them.
+- Limitations:
+  - Rows with a NULL are violated more often than the others (33.0% vs 24.2%, closed tickets
+    with a deadline). Deleting them slightly lowers the violation rate in the clean data.
+  - Change and Problem disappear (no SLA) -> models only cover Incidents + Service Requests.
+  - Open tickets are removed (possible fix: survival model).
+- Final data: 55,464 of 64,175 rows (86.4%), 0 NULLs, 24.4% violated, median resolution 13.1 h.
+
