@@ -1,0 +1,36 @@
+
+Targets:
+
+TARGET_1 [Classification] --> If resolution_hours > SLA_DELAY -> Violated yes or no?
+
+
+TARGET_2  [Regression]--> resolution_hours ( resolution_hours = END_DATE_UT - SUBMIT_DATE_UT = SLA_DELAY_PREDICTED)
+
+
+We'll delete if:
+
+We delete every row that has a NULL in whatever column except for the columns SUBMITTED_BY_ID, LAST_DONE_BY_ID, if the row has NULL there we'll put somehting random and use it still.
+
+
+Errors of the data that will make us delete the row:
+
+1. If END_DATE_UT before SUBMIT_DATE_UT 
+
+2. If the resolution_hours is very small (smaller than 1 minute but with an SLA_DELAY over 1h, if the DELAY asigned was 1h, then the threshold for resolution_hours will be 30s) or if the resolution_hours is waay to big
+
+
+Feature engineering:
+
+- Check relationship between the END_DATE_UT and SL_DELAY
+- Do a PCA to see which variables are more important to separate the data
+
+
+Tasks for next class:
+Baseline (very simple model to try to do the two prediction taks) - Gabriel
+Implement the cleaning - Sonia
+Feature engineering - Hamza, Teresa
+Think of what models to use for classification - Alice
+Think of what models to use for regression - Fabio
+
+
+ 
